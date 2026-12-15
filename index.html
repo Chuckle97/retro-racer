@@ -41,13 +41,30 @@
         <!-- GAME SCREEN -->
         <section id="gameScreen" class="screen hidden">
 
+            <!-- GAME STATS -->
             <div class="game-stats">
-                <span>SCORE: <b id="score">0</b></span>
-                <span>SPEED: <b id="speed">1</b></span>
+
+                <span>
+                    SCORE:
+                    <b id="score">0</b>
+                </span>
+
+                <span>
+                    SPEED:
+                    <b id="speed">2</b>
+                </span>
+
+                <span>
+                    DIFFICULTY:
+                    <b id="difficulty">EASY</b>
+                </span>
+
             </div>
 
+            <!-- GAME CANVAS -->
             <canvas id="gameCanvas" width="480" height="640"></canvas>
 
+            <!-- MOBILE CONTROLS -->
             <div class="mobile-controls">
                 <button id="leftButton" aria-label="Steer left">◀</button>
                 <button id="rightButton" aria-label="Steer right">▶</button>
@@ -61,17 +78,23 @@
 
         <!-- GAME OVER -->
         <section id="gameOverScreen" class="screen hidden">
+
             <h2>GAME OVER!</h2>
 
             <p>DRIVER: <span id="finalName"></span></p>
             <p>YOUR SCORE: <span id="finalScore">0</span></p>
 
             <button id="restartButton">RACE AGAIN</button>
-            <button id="menuButton" class="secondary-button">MAIN MENU</button>
+
+            <button id="menuButton" class="secondary-button">
+                MAIN MENU
+            </button>
+
         </section>
 
     </div>
 
     <script src="script.js"></script>
+
 </body>
 </html>
