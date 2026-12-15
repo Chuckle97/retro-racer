@@ -1,6 +1,7 @@
 
 // ========================================
 // RETRO RACER - GAME ENGINE
+// PROGRESSIVE DIFFICULTY UPDATE
 // ========================================
 
 const canvas = document.getElementById("gameCanvas");
@@ -20,6 +21,7 @@ const rightButton = document.getElementById("rightButton");
 
 const scoreDisplay = document.getElementById("score");
 const speedDisplay = document.getElementById("speed");
+const difficultyDisplay = document.getElementById("difficulty");
 
 const leaderboardList = document.getElementById("leaderboardList");
 
@@ -55,14 +57,60 @@ let rightPressed = false;
 let enemyTimer = 0;
 let lastTime = 0;
 
-// CRASH ANIMATION
 let crashState = null;
+
+// ========================================
+// DIFFICULTY SYSTEM
+// ========================================
+
+function getDifficulty() {
+
+    if (score >= 2000) {
+        return {
+            name: "INSANE",
+            level: 4,
+            spawnInterval: 520,
+            enemyBonus: 2.2,
+            randomSpeed: 2.2
+        };
+    }
+
+    if (score >= 1000) {
+        return {
+            name: "HARD",
+            level: 3,
+            spawnInterval: 760,
+            enemyBonus: 1.5,
+            randomSpeed: 1.8
+        };
+    }
+
+    if (score >= 500) {
+        return {
+            name: "MEDIUM",
+            level: 2,
+            spawnInterval: 1050,
+            enemyBonus: 0.9,
+            randomSpeed: 1.4
+        };
+    }
+
+    return {
+        name: "EASY",
+        level: 1,
+        spawnInterval: 1450,
+        enemyBonus: 0.3,
+        randomSpeed: 1
+    };
+
+}
 
 // ========================================
 // PLAYER CAR
 // ========================================
 
 function createPlayer() {
+
     return {
         x: WIDTH / 2 - 24,
         y: HEIGHT - 125,
@@ -70,6 +118,7 @@ function createPlayer() {
         height: 85,
         moveSpeed: 5
     };
+
 }
 
 // ========================================
@@ -103,7 +152,7 @@ function drawCar(x, y, color, width = 48, height = 85) {
     ctx.fillStyle = "#45647d";
     ctx.fillRect(x + 14, y + 25, width - 28, 4);
 
-    // Roof / engine detail
+    // Roof detail
     ctx.fillStyle = color;
     ctx.fillRect(x + 12, y + 43, width - 24, 17);
 
@@ -116,6 +165,7 @@ function drawCar(x, y, color, width = 48, height = 85) {
     ctx.fillStyle = "#ff9999";
     ctx.fillRect(x + 9, y + height - 19, 5, 3);
     ctx.fillRect(x + width - 15, y + height - 19, 5, 3);
+
 }
 
 // ========================================
@@ -169,7 +219,6 @@ function drawCrashAnimation(timestamp) {
 
     const elapsed = timestamp - crashState.startedAt;
 
-    // Explosion particles
     crashState.particles.forEach(particle => {
 
         particle.x += particle.vx;
@@ -195,7 +244,6 @@ function drawCrashAnimation(timestamp) {
     if (elapsed < 200 && Math.floor(elapsed / 50) % 2 === 0) {
 
         ctx.save();
-
         ctx.globalAlpha = 0.8;
 
         drawCar(
@@ -295,7 +343,25 @@ function spawnEnemy() {
 
     const lanes = [130, 240, 350];
 
-    const lane = lanes[Math.floor(Math.random() * lanes.length)];
+    const difficulty = getDifficulty();
+
+    // Avoid stacking cars in the same lane too closely.
+    let availableLanes = lanes.filter(lane => {
+
+        return !enemies.some(enemy =>
+            Math.abs((enemy.x + enemy.width / 2) - lane) < 20 &&
+            enemy.y < 155
+        );
+
+    });
+
+    if (availableLanes.length === 0 || difficulty.level >= 4) {
+        availableLanes = lanes;
+    }
+
+    const lane = availableLanes[
+        Math.floor(Math.random() * availableLanes.length)
+    ];
 
     const colors = [
         "#e63946",
@@ -305,6 +371,10 @@ function spawnEnemy() {
         "#e67e22"
     ];
 
+    const extraSpeed =
+        difficulty.enemyBonus +
+        Math.random() * difficulty.randomSpeed;
+
     enemies.push({
 
         x: lane - 24,
@@ -313,6 +383,9 @@ function spawnEnemy() {
         height: 85,
 
         color: colors[Math.floor(Math.random() * colors.length)],
+
+        // Every enemy can have a different speed.
+        speed: speed + extraSpeed,
 
         passed: false
 
@@ -328,7 +401,7 @@ function drawEnemies(delta) {
 
     enemies.forEach(enemy => {
 
-        enemy.y += speed * delta / 16;
+        enemy.y += enemy.speed * delta / 16;
 
         drawCar(
             enemy.x,
@@ -394,7 +467,10 @@ function movePlayer(delta) {
     // Keep car inside road
     player.x = Math.max(
         ROAD_LEFT + 12,
-        Math.min(ROAD_RIGHT - player.width - 12, player.x)
+        Math.min(
+            ROAD_RIGHT - player.width - 12,
+            player.x
+        )
     );
 
 }
@@ -407,10 +483,17 @@ function updateScore() {
 
     score += 1;
 
-    speed = Math.min(12, 4 + Math.floor(score / 500));
+    // Gradually increase road speed.
+    speed = Math.min(14, 4 + Math.floor(score / 350));
+
+    const difficulty = getDifficulty();
 
     scoreDisplay.textContent = score;
     speedDisplay.textContent = Math.floor(speed / 2);
+
+    if (difficultyDisplay) {
+        difficultyDisplay.textContent = difficulty.name;
+    }
 
 }
 
@@ -461,14 +544,14 @@ function gameLoop(timestamp) {
 
     drawEnemies(delta);
 
-    // Spawn enemies during normal gameplay
+    // Spawn enemies
     if (!crashState) {
 
         enemyTimer += delta;
 
-        const spawnInterval = Math.max(650, 1500 - score / 3);
+        const spawnInterval = getDifficulty().spawnInterval;
 
-        if (enemyTimer > spawnInterval) {
+        if (enemyTimer >= spawnInterval) {
             spawnEnemy();
             enemyTimer = 0;
         }
@@ -554,6 +637,10 @@ function startGame() {
 
     scoreDisplay.textContent = "0";
     speedDisplay.textContent = "2";
+
+    if (difficultyDisplay) {
+        difficultyDisplay.textContent = "EASY";
+    }
 
     gameRunning = true;
 
@@ -642,7 +729,7 @@ function displayLeaderboard() {
 
     }
 
-    scores.forEach((entry, index) => {
+    scores.forEach(entry => {
 
         const item = document.createElement("li");
 
@@ -667,11 +754,17 @@ document.addEventListener("keydown", event => {
         event.preventDefault();
     }
 
-    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+    if (
+        event.key === "ArrowLeft" ||
+        event.key.toLowerCase() === "a"
+    ) {
         leftPressed = true;
     }
 
-    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+    if (
+        event.key === "ArrowRight" ||
+        event.key.toLowerCase() === "d"
+    ) {
         rightPressed = true;
     }
 
@@ -679,11 +772,17 @@ document.addEventListener("keydown", event => {
 
 document.addEventListener("keyup", event => {
 
-    if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+    if (
+        event.key === "ArrowLeft" ||
+        event.key.toLowerCase() === "a"
+    ) {
         leftPressed = false;
     }
 
-    if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+    if (
+        event.key === "ArrowRight" ||
+        event.key.toLowerCase() === "d"
+    ) {
         rightPressed = false;
     }
 
