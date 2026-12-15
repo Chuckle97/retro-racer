@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Racer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="game-container">
+
+        <header>
+            <h1>RETRO RACER</h1>
+            <p class="subtitle">16-BIT ARCADE RACING</p>
+        </header>
+
+        <!-- MAIN MENU -->
+        <section id="menuScreen" class="screen">
+            <h2>PLAYER SETUP</h2>
+
+            <input
+                type="text"
+                id="username"
+                maxlength="12"
+                placeholder="ENTER DRIVER NAME"
+                autocomplete="off"
+            >
+
+            <button id="startButton">START RACE</button>
+
+            <div class="leaderboard">
+                <h2>🏆 HIGH SCORES</h2>
+                <ol id="leaderboardList">
+                    <li>No records yet</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- GAME SCREEN -->
+        <section id="gameScreen" class="screen hidden">
+
+            <div class="game-stats">
+                <span>SCORE: <b id="score">0</b></span>
+                <span>SPEED: <b id="speed">1</b></span>
+            </div>
+
+            <canvas id="gameCanvas" width="480" height="640"></canvas>
+
+            <div class="mobile-controls">
+                <button id="leftButton" aria-label="Steer left">◀</button>
+                <button id="rightButton" aria-label="Steer right">▶</button>
+            </div>
+
+            <p class="controls">
+                USE ← → OR A / D TO DRIVE
+            </p>
+
+        </section>
+
+        <!-- GAME OVER -->
+        <section id="gameOverScreen" class="screen hidden">
+            <h2>GAME OVER!</h2>
+
+            <p>DRIVER: <span id="finalName"></span></p>
+            <p>YOUR SCORE: <span id="finalScore">0</span></p>
+
+            <button id="restartButton">RACE AGAIN</button>
+            <button id="menuButton" class="secondary-button">MAIN MENU</button>
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
