@@ -1,9 +1,3 @@
-
-// ========================================
-// RETRO RACER - GAME ENGINE
-// PROGRESSIVE DIFFICULTY UPDATE
-// ========================================
-
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
@@ -28,9 +22,7 @@ const leaderboardList = document.getElementById("leaderboardList");
 const finalName = document.getElementById("finalName");
 const finalScore = document.getElementById("finalScore");
 
-// ========================================
-// GAME SETTINGS
-// ========================================
+
 
 const WIDTH = 480;
 const HEIGHT = 640;
@@ -59,9 +51,7 @@ let lastTime = 0;
 
 let crashState = null;
 
-// ========================================
-// DIFFICULTY SYSTEM
-// ========================================
+
 
 function getDifficulty() {
 
@@ -105,9 +95,7 @@ function getDifficulty() {
 
 }
 
-// ========================================
-// PLAYER CAR
-// ========================================
+
 
 function createPlayer() {
 
@@ -121,13 +109,11 @@ function createPlayer() {
 
 }
 
-// ========================================
-// PIXEL CAR DRAWING
-// ========================================
+
 
 function drawCar(x, y, color, width = 48, height = 85) {
 
-    // Wheels
+    
     ctx.fillStyle = "#111";
 
     ctx.fillRect(x - 5, y + 15, 8, 22);
@@ -136,41 +122,39 @@ function drawCar(x, y, color, width = 48, height = 85) {
     ctx.fillRect(x - 5, y + height - 35, 8, 22);
     ctx.fillRect(x + width - 3, y + height - 35, 8, 22);
 
-    // Main body
+    
     ctx.fillStyle = color;
     ctx.fillRect(x + 5, y + 12, width - 10, height - 15);
 
-    // Rear bumper
+    
     ctx.fillStyle = "#aaa";
     ctx.fillRect(x + 3, y + height - 10, width - 6, 7);
 
-    // Rear window
+    
     ctx.fillStyle = "#182b42";
     ctx.fillRect(x + 11, y + 23, width - 22, 18);
 
-    // Window highlight
+    
     ctx.fillStyle = "#45647d";
     ctx.fillRect(x + 14, y + 25, width - 28, 4);
 
-    // Roof detail
+    
     ctx.fillStyle = color;
     ctx.fillRect(x + 12, y + 43, width - 24, 17);
 
-    // Tail lights
+    
     ctx.fillStyle = "#ff2525";
     ctx.fillRect(x + 7, y + height - 20, 10, 8);
     ctx.fillRect(x + width - 17, y + height - 20, 10, 8);
 
-    // Lights glow
+    
     ctx.fillStyle = "#ff9999";
     ctx.fillRect(x + 9, y + height - 19, 5, 3);
     ctx.fillRect(x + width - 15, y + height - 19, 5, 3);
 
 }
 
-// ========================================
-// CRASH EXPLOSION ANIMATION
-// ========================================
+
 
 function triggerCrash() {
 
@@ -211,9 +195,7 @@ function triggerCrash() {
 
 }
 
-// ========================================
-// DRAW CRASH ANIMATION
-// ========================================
+
 
 function drawCrashAnimation(timestamp) {
 
@@ -240,7 +222,7 @@ function drawCrashAnimation(timestamp) {
 
     });
 
-    // Flashing player car
+    
     if (elapsed < 200 && Math.floor(elapsed / 50) % 2 === 0) {
 
         ctx.save();
@@ -258,7 +240,7 @@ function drawCrashAnimation(timestamp) {
 
     }
 
-    // White impact flash
+    
     if (elapsed < 100) {
 
         ctx.fillStyle =
@@ -270,31 +252,29 @@ function drawCrashAnimation(timestamp) {
 
 }
 
-// ========================================
-// DRAW ROAD
-// ========================================
+
 
 function drawRoad(delta) {
 
-    // Grass
+    
     ctx.fillStyle = "#26753a";
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-    // Road
+    
     ctx.fillStyle = "#444";
     ctx.fillRect(ROAD_LEFT, 0, ROAD_WIDTH, HEIGHT);
 
-    // Road shoulders
+    
     ctx.fillStyle = "#dedede";
     ctx.fillRect(ROAD_LEFT, 0, 8, HEIGHT);
     ctx.fillRect(ROAD_RIGHT - 8, 0, 8, HEIGHT);
 
-    // Road edges
+    
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(ROAD_LEFT + 8, 0, 3, HEIGHT);
     ctx.fillRect(ROAD_RIGHT - 11, 0, 3, HEIGHT);
 
-    // Lane markings
+    
     roadOffset += speed * delta / 16;
 
     if (roadOffset > 80) {
@@ -307,7 +287,7 @@ function drawRoad(delta) {
         ctx.fillRect(WIDTH / 2 - 4, y, 8, 42);
     }
 
-    // Side scenery
+    
     for (let y = -60 + roadOffset; y < HEIGHT; y += 120) {
         drawTree(25, y);
         drawTree(435, y + 50);
@@ -315,9 +295,7 @@ function drawRoad(delta) {
 
 }
 
-// ========================================
-// DRAW PIXEL TREE
-// ========================================
+
 
 function drawTree(x, y) {
 
@@ -335,9 +313,7 @@ function drawTree(x, y) {
 
 }
 
-// ========================================
-// SPAWN ENEMY CARS
-// ========================================
+
 
 function spawnEnemy() {
 
@@ -345,7 +321,7 @@ function spawnEnemy() {
 
     const difficulty = getDifficulty();
 
-    // Avoid stacking cars in the same lane too closely.
+    
     let availableLanes = lanes.filter(lane => {
 
         return !enemies.some(enemy =>
@@ -384,7 +360,7 @@ function spawnEnemy() {
 
         color: colors[Math.floor(Math.random() * colors.length)],
 
-        // Every enemy can have a different speed.
+        
         speed: speed + extraSpeed,
 
         passed: false
@@ -393,9 +369,7 @@ function spawnEnemy() {
 
 }
 
-// ========================================
-// DRAW ENEMIES
-// ========================================
+
 
 function drawEnemies(delta) {
 
@@ -417,9 +391,7 @@ function drawEnemies(delta) {
 
 }
 
-// ========================================
-// COLLISION DETECTION
-// ========================================
+
 
 function checkCollision() {
 
@@ -448,9 +420,7 @@ function checkCollision() {
 
 }
 
-// ========================================
-// PLAYER MOVEMENT
-// ========================================
+
 
 function movePlayer(delta) {
 
@@ -464,7 +434,7 @@ function movePlayer(delta) {
         player.x += movement;
     }
 
-    // Keep car inside road
+    
     player.x = Math.max(
         ROAD_LEFT + 12,
         Math.min(
@@ -475,15 +445,13 @@ function movePlayer(delta) {
 
 }
 
-// ========================================
-// SCORE AND SPEED
-// ========================================
+
 
 function updateScore() {
 
     score += 1;
 
-    // Gradually increase road speed.
+    
     speed = Math.min(14, 4 + Math.floor(score / 350));
 
     const difficulty = getDifficulty();
@@ -497,9 +465,7 @@ function updateScore() {
 
 }
 
-// ========================================
-// GAME LOOP
-// ========================================
+
 
 function gameLoop(timestamp) {
 
@@ -513,7 +479,7 @@ function gameLoop(timestamp) {
 
     ctx.clearRect(0, 0, WIDTH, HEIGHT);
 
-    // Screen shake
+    
     let shakeX = 0;
     let shakeY = 0;
 
@@ -537,14 +503,14 @@ function gameLoop(timestamp) {
 
     drawRoad(delta);
 
-    // Player movement
+    
     if (!crashState) {
         movePlayer(delta);
     }
 
     drawEnemies(delta);
 
-    // Spawn enemies
+    
     if (!crashState) {
 
         enemyTimer += delta;
@@ -558,7 +524,7 @@ function gameLoop(timestamp) {
 
     }
 
-    // Draw player or explosion
+    
     if (crashState) {
 
         drawCrashAnimation(timestamp);
@@ -579,7 +545,7 @@ function gameLoop(timestamp) {
 
     ctx.restore();
 
-    // Wait for explosion before Game Over
+    
     if (crashState) {
 
         const elapsed = timestamp - crashState.startedAt;
@@ -599,9 +565,7 @@ function gameLoop(timestamp) {
 
 }
 
-// ========================================
-// START GAME
-// ========================================
+
 
 function startGame() {
 
@@ -650,9 +614,7 @@ function startGame() {
 
 }
 
-// ========================================
-// GAME OVER
-// ========================================
+
 
 function endGame() {
 
@@ -673,9 +635,7 @@ function endGame() {
 
 }
 
-// ========================================
-// LEADERBOARD
-// ========================================
+
 
 function getScores() {
 
@@ -704,7 +664,7 @@ function saveScore() {
 
     scores.sort((a, b) => b.score - a.score);
 
-    // Keep top 10
+    
     const topScores = scores.slice(0, 10);
 
     localStorage.setItem(
@@ -742,9 +702,7 @@ function displayLeaderboard() {
 
 }
 
-// ========================================
-// KEYBOARD CONTROLS
-// ========================================
+
 
 document.addEventListener("keydown", event => {
 
@@ -788,9 +746,7 @@ document.addEventListener("keyup", event => {
 
 });
 
-// ========================================
-// MOBILE TOUCH CONTROLS
-// ========================================
+
 
 function setupTouchButton(button, direction) {
 
@@ -828,9 +784,7 @@ function setupTouchButton(button, direction) {
 setupTouchButton(leftButton, "left");
 setupTouchButton(rightButton, "right");
 
-// ========================================
-// BUTTON EVENTS
-// ========================================
+
 
 startButton.addEventListener("click", startGame);
 
@@ -853,8 +807,6 @@ menuButton.addEventListener("click", () => {
 
 });
 
-// ========================================
-// INITIALIZE
-// ========================================
+
 
 displayLeaderboard();
